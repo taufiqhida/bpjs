@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BPJS Skrining / Control Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .participant-card{margin-top:18px;background:#17211f;color:#f7f5ef;padding:25px;box-shadow:0 18px 50px rgba(34,67,57,.12)}
+    .participant-top{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:20px}
+    .participant-card .kicker{color:#f6d56d}.participant-card h2{font-size:21px;margin:0;letter-spacing:-.03em}.active-badge{font:10px var(--mono);color:#9da9a3;border:1px solid rgba(157,169,163,.35);padding:7px 10px}.active-badge i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#9da9a3;margin-right:6px}.active-badge.active{color:#9de0bd;border-color:rgba(157,224,189,.35)}.active-badge.active i{background:#66c995}.active-badge.inactive{color:#ffad91;border-color:rgba(255,173,145,.4)}.active-badge.inactive i{background:#ee765c}
+    .participant-grid{display:grid;grid-template-columns:1.6fr 1.3fr 1.5fr 1fr 1fr;gap:20px;padding-top:22px}.participant-grid small{display:block;color:#93a49d;font-size:9px;margin-bottom:8px}.participant-grid strong{display:block;font:500 13px var(--mono);color:#fff}.participant-name strong{font:700 18px var(--sans);letter-spacing:-.02em}.results-tools{display:flex;align-items:center;gap:8px;margin:16px 0}.results-tools input{flex:1;min-width:180px}.results-tools button{padding:9px 12px}.results-tools span{font:11px var(--mono);white-space:nowrap}
+    @media(max-width:800px){.participant-grid{grid-template-columns:repeat(2,1fr);gap:20px}.participant-name{grid-column:1/-1}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section id="auth-panel" class="panel form-panel"><div class="panel-heading"><div><span class="kicker">DATA ACCESS</span><h2>Lihat data</h2></div></div><form id="auth-form"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password"><button class="primary" type="submit"><span>Buka data</span><b>↗</b></button><p id="auth-message" class="form-message"></p></form></section>
+    <div id="app-content">
+    <header class="topbar"><div class="brand"><span class="brand-mark">B</span><span>BPJS <b>SKRINING</b></span></div><span class="status"><i></i> local control desk</span></header>
+    <section class="intro"><div><p class="eyebrow">OPERATIONS / 2026</p><h1>Cek peserta,<br><em>lebih tertata.</em></h1><p class="lede">Jalankan pemeriksaan status dan skrining langsung dari satu ruang kerja.</p></div><div class="date-block"><span>SERVER</span><strong>READY</strong><small id="clock"></small></div></section>
+    <section class="workspace">
+      <div class="panel form-panel"><div class="panel-heading"><div><span class="kicker">01 / INPUT</span><h2>Mulai pemeriksaan</h2></div><span class="live-dot">●</span></div>
+        <div class="tabs"><button class="tab active" data-type="single">Satu NIK</button><button class="tab" data-type="csv">Upload CSV</button></div>
+        <form id="job-form"><div id="single-fields"><label for="nik">Nomor Induk Kependudukan</label><input id="nik" inputmode="numeric" maxlength="16" placeholder="Masukkan 16 digit NIK"><div class="hint">Tanggal lahir akan dibaca otomatis dari NIK.</div></div><div id="csv-fields" class="hidden"><label for="csv">Daftar peserta CSV</label><label class="file-drop" for="csv"><span>↑</span><b id="file-name">Pilih file CSV</b><small>Kolom NIK wajib tersedia</small></label><input id="csv" type="file" accept=".csv,text/csv"></div>
+          <div class="settings"><div><label for="solver">Metode captcha</label><select id="solver"><option value="2captcha">2Captcha API</option><option value="ocr">OCR lokal</option></select></div><label class="check"><input id="fresh" type="checkbox"><span>Paksa sesi baru</span></label></div><button class="primary" type="submit"><span>Jalankan pemeriksaan</span><b>↗</b></button><p id="form-message" class="form-message"></p>
+        </form>
+      </div>
+      <div class="panel monitor-panel"><div class="panel-heading"><div><span class="kicker">02 / MONITOR</span><h2>Status proses</h2></div><span id="process-label" class="pill idle">IDLE</span></div><div class="metrics"><div><small>TOTAL</small><strong id="total">0</strong></div><div><small>SELESAI</small><strong id="completed">0</strong></div><div><small>BERHASIL</small><strong id="success">0</strong></div><div><small>GAGAL</small><strong id="failed">0</strong></div></div><div class="progress"><span id="progress-bar"></span></div><div class="log-head"><span>ACTIVITY LOG</span><button id="clear-log" type="button">Bersihkan</button></div><div id="logs" class="logs"><div class="empty-log">Belum ada proses. Ruang ini akan menampilkan aktivitas terbaru.</div></div></div>
+    </section>
+    <div id="protected-data" class="hidden"><section class="participant-card"><div class="participant-top"><div><span class="kicker">PARTICIPANT / ACTIVE RECORD</span><h2>Profil peserta</h2></div><span id="participant-status" class="active-badge"><i></i> BELUM ADA DATA</span></div><div class="participant-grid"><div class="participant-name"><small>NAMA PESERTA</small><strong id="participant-name">-</strong></div><div><small>NO KARTU BPJS</small><strong id="participant-card">-</strong></div><div><small>NIK</small><strong id="participant-nik">-</strong></div><div><small>TGL LAHIR</small><strong id="participant-dob">-</strong></div><div><small>FASKES (PPK)</small><strong id="participant-faskes">-</strong></div><div><small>VALIDASI</small><strong id="participant-fakes">Fakes 1</strong></div></div></section>
+    <section class="panel results-panel"><div class="panel-heading"><div><span class="kicker">03 / RESULTS</span><h2>Hasil pemeriksaan</h2></div><span id="result-count">0 peserta</span></div><div class="results-tools"><input id="result-search" type="search" placeholder="Cari NIK, nama, status..." aria-label="Cari hasil pemeriksaan"><span id="page-info">Halaman 1 / 1</span><button id="prev-page" type="button" disabled>Sebelumnya</button><button id="next-page" type="button" disabled>Berikutnya</button></div><div class="table-wrap"><table><thead><tr><th>NIK</th><th>NAMA</th><th>FASKES (PPK)</th><th>STATUS</th><th>TGL SKRINING</th><th>KETERANGAN</th></tr></thead><tbody id="results"><tr><td colspan="6" class="empty-table">Masukkan password untuk melihat data.</td></tr></tbody></table></div></section></div>
+    <footer><span>BPJS Skrining Control Desk</span><span>Data diproses lokal melalui modul yang sudah ada</span></footer>
+    </div>
+  </main><script src="/app.js"></script>
+</body>
+</html>

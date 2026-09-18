@@ -1,0 +1,23 @@
+{
+  "name": "bpjs-skrining-automation",
+  "version": "1.0.0",
+  "description": "Automated BPJS Health screening participant status checker, history retriever, and questionnaire submitter.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "web": "node server.js",
+    "native": "node native.js",
+    "decode": "node decode_response.js"
+  },
+  "keywords": [
+    "bpjs",
+    "skrining",
+    "puppeteer",
+    "automation"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "puppeteer": "^22.12.1"
+  }
+}
